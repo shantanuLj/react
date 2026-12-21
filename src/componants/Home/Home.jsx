@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
-import { fetProductList } from "../../services/productService"
+import { fetProductList, fetchProductByCategory } from "../../services/productService"
 import { fetCategoryList } from "../../services/categorieService"
+import { Link } from "react-router-dom"
 
 
 const Home = () => {
@@ -14,13 +15,18 @@ const Home = () => {
     }, [])
 
     const getProdutcList = async () => {
-        const products = await fetProductList();
-        setProducts(products);
+        const productsList = await fetProductList(10);
+        setProducts(productsList.products);
     }
 
     const getCategoryList = async () => {
         const categories = await fetCategoryList(2);
-        setCategories(categories.slice(0, 7));
+        setCategories(categories.slice(0, 5));
+    }
+
+    const getProductByCategory = async (category) => {
+        const data = await fetchProductByCategory(category)
+        setProducts(data.products);
     }
 
     return (
@@ -54,27 +60,17 @@ const Home = () => {
                             <div><div className="section-kicker">A LITTLE BIT OF EVERYTHING</div><h2>Shop by category<span>.</span></h2><p>Whatever you're looking for, start here.</p></div>
                             <a className="text-link" href="#shop">Explore all categories <i className="bi bi-arrow-right ms-2" /></a>
                         </div>
-                        <div className="row row-cols-2 row-cols-md-4 row-cols-xl-7 g-3">
+                        <div className="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
 
                             {categories.map((category, index) => (
-                                <div className="col" key={index}>
-                                    <a className="card category-card" href="#shop">
-                                        <img src="https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=400&q=80" alt="" />
-                                        <div className="card-body">
-                                            <h3>{category}</h3>
-                                            <span>Explore <i className="bi bi-arrow-up-right" /></span>
-                                        </div>
+                                <div className="col" key={index} onClick={() => getProductByCategory(category)}>
+                                    <a className="category-banner d-flex align-items-center" href="#shop">
+                                        <span>0{index + 1}. {category}</span>
                                     </a>
                                 </div>
                             ))}
 
-                            <div className="col"><a className="card category-card" href="#shop"><img src="https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=400&q=80" alt="" /><div className="card-body"><h3>Electronics</h3><span>Explore <i className="bi bi-arrow-up-right" /></span></div></a></div>
-                            {/* <div className="col"><a className="card category-card" href="#shop"><img src="https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=400&q=80" alt="" /><div className="card-body"><h3>Fashion</h3><span>Explore <i className="bi bi-arrow-up-right" /></span></div></a></div>
-                            <div className="col"><a className="card category-card" href="#shop"><img src="https://images.unsplash.com/photo-1516257984-b1b4d707412e?auto=format&fit=crop&w=400&q=80" alt="" /><div className="card-body"><h3>Men's Clothing</h3><span>Explore <i className="bi bi-arrow-up-right" /></span></div></a></div>
-                            <div className="col"><a className="card category-card" href="#shop"><img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=400&q=80" alt="" /><div className="card-body"><h3>Women's Clothing</h3><span>Explore <i className="bi bi-arrow-up-right" /></span></div></a></div>
-                            <div className="col"><a className="card category-card" href="#shop"><img src="https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?auto=format&fit=crop&w=400&q=80" alt="" /><div className="card-body"><h3>Home &amp; Kitchen</h3><span>Explore <i className="bi bi-arrow-up-right" /></span></div></a></div>
-                            <div className="col"><a className="card category-card" href="#shop"><img src="https://images.unsplash.com/photo-1523779917675-b6ed3a42a561?auto=format&fit=crop&w=400&q=80" alt="" /><div className="card-body"><h3>Accessories</h3><span>Explore <i className="bi bi-arrow-up-right" /></span></div></a></div>
-                            <div className="col"><a className="card category-card" href="#shop"><img src="https://images.unsplash.com/photo-1596462502278-27bfdc403348?auto=format&fit=crop&w=400&q=80" alt="" /><div className="card-body"><h3>Beauty &amp; Personal Care</h3><span>Explore <i className="bi bi-arrow-up-right" /></span></div></a></div> */}
+                            <div className="col"><a className="category-banner d-flex align-items-center" href="#shop"><span>0{categories.length + 1}. Electronics</span></a></div>
                         </div>
                     </div>
                 </section>
@@ -82,18 +78,53 @@ const Home = () => {
                 <section className="section-space products-section" id="shop">
                     <div className="container">
                         <div className="section-heading d-flex flex-wrap justify-content-between align-items-end gap-3">
-                            <div><div className="section-kicker">THE GOOD STUFF</div><h2>Featured products<span>.</span></h2><p>Consider this your shortcut to something special.</p></div>
-                            <a className="text-link" href="#best-sellers">View all products <i className="bi bi-arrow-right ms-2" /></a>
+                            <div>
+                                <div className="section-kicker">
+                                    THE GOOD STUFF
+                                </div>
+                                <h2>Featured products<span>.</span></h2>
+                                <p>Consider this your shortcut to something special.</p>
+                            </div>
+                            <Link className="text-link" to="/product-list">View all products <i className="bi bi-arrow-right ms-2" /></Link>
                         </div>
                         <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
-                            <div className="col"><article className="card product-card"><div className="product-image"><img src="https://placehold.co/600x700/e7edf5/7389a5?text=s-shop" alt="Everyday Wireless Headphones" /><span className="discount">-25%</span><button type="button" className="wishlist" aria-label="Add Everyday Wireless Headphones to wishlist"><i className="bi bi-heart" /></button></div><div className="card-body"><div className="product-category">ELECTRONICS</div><h3>Everyday Wireless Headphones</h3><p>Sound that moves with you.</p><div className="rating">★★★★★ <span>(124)</span></div><div className="product-bottom"><div><strong>$59.00</strong> <del>$79.00</del></div><button type="button" className="add-cart"><i className="bi bi-bag-plus me-1" /> Add to Cart</button></div></div></article></div>
-                            <div className="col"><article className="card product-card"><div className="product-image"><img src="https://placehold.co/600x700/e7edf5/7389a5?text=s-shop" alt="The Everyday Tote" /><span className="discount">-20%</span><button type="button" className="wishlist" aria-label="Add The Everyday Tote to wishlist"><i className="bi bi-heart" /></button></div><div className="card-body"><div className="product-category">ACCESSORIES</div><h3>The Everyday Tote</h3><p>A little room for everything.</p><div className="rating">★★★★★ <span>(89)</span></div><div className="product-bottom"><div><strong>$32.00</strong> <del>$40.00</del></div><button type="button" className="add-cart"><i className="bi bi-bag-plus me-1" /> Add to Cart</button></div></div></article></div>
-                            <div className="col"><article className="card product-card"><div className="product-image"><img src="https://placehold.co/600x700/e7edf5/7389a5?text=s-shop" alt="Essential Ceramic Mug" /><span className="discount">-15%</span><button type="button" className="wishlist" aria-label="Add Essential Ceramic Mug to wishlist"><i className="bi bi-heart" /></button></div><div className="card-body"><div className="product-category">HOME &amp; KITCHEN</div><h3>Essential Ceramic Mug</h3><p>Make every morning a ritual.</p><div className="rating">★★★★★ <span>(76)</span></div><div className="product-bottom"><div><strong>$17.00</strong> <del>$20.00</del></div><button type="button" className="add-cart"><i className="bi bi-bag-plus me-1" /> Add to Cart</button></div></div></article></div>
-                            <div className="col"><article className="card product-card"><div className="product-image"><img src="https://placehold.co/600x700/e7edf5/7389a5?text=s-shop" alt="Cloud Soft Cotton Tee" /><span className="discount">-30%</span><button type="button" className="wishlist" aria-label="Add Cloud Soft Cotton Tee to wishlist"><i className="bi bi-heart" /></button></div><div className="card-body"><div className="product-category">FASHION</div><h3>Cloud Soft Cotton Tee</h3><p>The perfect wear-everywhere tee.</p><div className="rating">★★★★★ <span>(203)</span></div><div className="product-bottom"><div><strong>$28.00</strong> <del>$40.00</del></div><button type="button" className="add-cart"><i className="bi bi-bag-plus me-1" /> Add to Cart</button></div></div></article></div>
-                            <div className="col"><article className="card product-card"><div className="product-image"><img src="https://placehold.co/600x700/e7edf5/7389a5?text=s-shop" alt="Daily Glow Skin Set" /><span className="discount">-20%</span><button type="button" className="wishlist" aria-label="Add Daily Glow Skin Set to wishlist"><i className="bi bi-heart" /></button></div><div className="card-body"><div className="product-category">BEAUTY &amp; CARE</div><h3>Daily Glow Skin Set</h3><p>A little self-care, every day.</p><div className="rating">★★★★★ <span>(98)</span></div><div className="product-bottom"><div><strong>$36.00</strong> <del>$45.00</del></div><button type="button" className="add-cart"><i className="bi bi-bag-plus me-1" /> Add to Cart</button></div></div></article></div>
-                            <div className="col"><article className="card product-card"><div className="product-image"><img src="https://placehold.co/600x700/e7edf5/7389a5?text=s-shop" alt="Classic Everyday Watch" /><span className="discount">-25%</span><button type="button" className="wishlist" aria-label="Add Classic Everyday Watch to wishlist"><i className="bi bi-heart" /></button></div><div className="card-body"><div className="product-category">ACCESSORIES</div><h3>Classic Everyday Watch</h3><p>A timeless finishing touch.</p><div className="rating">★★★★★ <span>(142)</span></div><div className="product-bottom"><div><strong>$75.00</strong> <del>$100.00</del></div><button type="button" className="add-cart"><i className="bi bi-bag-plus me-1" /> Add to Cart</button></div></div></article></div>
-                            <div className="col"><article className="card product-card"><div className="product-image"><img src="https://placehold.co/600x700/e7edf5/7389a5?text=s-shop" alt="Linen Blend Shirt" /><span className="discount">-18%</span><button type="button" className="wishlist" aria-label="Add Linen Blend Shirt to wishlist"><i className="bi bi-heart" /></button></div><div className="card-body"><div className="product-category">MEN'S CLOTHING</div><h3>Linen Blend Shirt</h3><p>Easy style for every day.</p><div className="rating">★★★★★ <span>(61)</span></div><div className="product-bottom"><div><strong>$41.00</strong> <del>$50.00</del></div><button type="button" className="add-cart"><i className="bi bi-bag-plus me-1" /> Add to Cart</button></div></div></article></div>
-                            <div className="col"><article className="card product-card"><div className="product-image"><img src="https://placehold.co/600x700/e7edf5/7389a5?text=s-shop" alt="Relaxed Knit Cardigan" /><span className="discount">-20%</span><button type="button" className="wishlist" aria-label="Add Relaxed Knit Cardigan to wishlist"><i className="bi bi-heart" /></button></div><div className="card-body"><div className="product-category">WOMEN'S CLOTHING</div><h3>Relaxed Knit Cardigan</h3><p>Comfort looks good on you.</p><div className="rating">★★★★★ <span>(117)</span></div><div className="product-bottom"><div><strong>$48.00</strong> <del>$60.00</del></div><button type="button" className="add-cart"><i className="bi bi-bag-plus me-1" /> Add to Cart</button></div></div></article></div>
+
+                            {products.map((item, index) => {
+                                return (
+                                    <div key={index} className="col">
+                                        <article className="card product-card">
+                                            <div className="product-image">
+                                                <img src={item.images[0]} alt="Everyday Wireless Headphones" />
+                                                <span className="discount">-{item.discountPercentage}%</span>
+                                                <button type="button" className="wishlist" aria-label="Add Everyday Wireless Headphones to wishlist">
+                                                    <i className="bi bi-heart" />
+                                                </button>
+                                            </div>
+                                            <div className="card-body">
+                                                <div className="product-category" style={{ textTransform: "uppercase" }}>
+                                                    {item.category}
+                                                </div>
+                                                <h3>{item.title}</h3>
+                                                <p>{item.description}</p>
+                                                <div className="rating">
+                                                    {"★".repeat(Math.round(item.rating))}
+                                                    <span>
+                                                        ({item.stock})
+                                                    </span>
+                                                </div>
+                                                <div className="product-bottom">
+                                                    <div>
+                                                        <strong>${item.price}</strong> <del>${Number(item.price + (item.price * item.discountPercentage / 100)).toFixed(2)}</del>
+                                                    </div>
+                                                    <button type="button" className="add-cart">
+                                                        <i className="bi bi-bag-plus me-1" /> Add to Cart
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </article>
+                                    </div>
+                                )
+                            })}
                         </div>
                     </div>
                 </section>

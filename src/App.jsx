@@ -1,6 +1,9 @@
 
+import { RouterProvider } from 'react-router-dom'
 import Header from './componants/layout/header'
 import Footer from './componants/layout/Footer'
+
+import router from './Routes'
 
 import './App.css'
 
@@ -9,7 +12,7 @@ function App() {
   return (
     <>
       <Header />
-      <h1 className="text-primary">Hello React!</h1>
+      <RouterProvider router={router} />
       <Footer />
     </>
   )
